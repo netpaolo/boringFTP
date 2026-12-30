@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BoringFTP configuration",
+  "type": "object",
+  "properties": {
+    "defaultServer": { "type": "string", "description": "Id (or name) of the default server, used by Upload/Download and by automatic upload." },
+    "uploadOnSave": { "enum": ["never", "always", "explicit"], "default": "never", "description": "Automatic upload to the default server: never, always, or on explicit save only." },
+    "uploadExternalChanges": { "type": "boolean", "default": false, "description": "With automatic upload set to \"always\": also upload files changed outside VS Code (git, builds, terminal)." },
+    "warnOnRemoteChange": { "type": "boolean", "default": true, "description": "Warn if someone else changed the remote file after the last transfer." },
+    "deleteRemoteOnLocalDelete": { "type": "boolean", "default": false, "description": "Delete remote files when the local ones are deleted." },
+    "renameRemoteOnLocalRename": { "type": "boolean", "default": false, "description": "Rename remote files when the local ones are renamed." },
+    "confirmDownloadOverwrite": { "type": "boolean", "default": true, "description": "Ask for confirmation before overwriting local files when downloading folders." },
+    "servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "host"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "type": { "enum": ["ftp", "ftps", "sftp"] },
+          "host": { "type": "string" },
+          "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "username": { "type": "string" },
+          "password": { "type": "string", "description": "Not recommended: leave empty and use the Secret Storage (the password is asked on first connection)." },
+          "authMethod": { "enum": ["password", "privateKey", "agent"], "default": "password" },
+          "privateKeyPath": { "type": "string" },
+          "ftpsMode": { "enum": ["explicit", "implicit"], "default": "explicit" },
+          "ignoreCertificateErrors": { "type": "boolean", "default": false },
+          "rootPath": { "type": "string", "default": "/" },
+          "webUrl": { "type": "string", "format": "uri" },
+          "timeout": { "type": "integer", "default": 30000 },
+          "preserveTimestamps": { "type": "boolean", "default": true },
+          "filePermissions": { "type": "string", "pattern": "^[0-7]{3,4}$" },
+          "folderPermissions": { "type": "string", "pattern": "^[0-7]{3,4}$" },
+          "parallelTransfers": { "type": "integer", "minimum": 1, "maximum": 10, "default": 4, "description": "Simultaneous connections for transferring several files (1 = one file at a time). Some servers limit connections per IP address." },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["localPath", "deploymentPath"],
+              "properties": {
+                "localPath": { "type": "string", "description": "Relative to the project folder (\"\" = root)." },
+                "deploymentPath": { "type": "string", "description": "Relative to the server root path (\"/\" = root path)." }
+              }
+            }
+          },
+          "excludedLocalPaths": { "type": "array", "items": { "type": "string" } },
+          "excludedRemotePaths": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

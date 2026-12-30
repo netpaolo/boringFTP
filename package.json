@@ -1,0 +1,695 @@
+{
+  "name": "boringftp",
+  "displayName": "boringFTP",
+  "description": "Deploy to FTP, FTPS and SFTP servers: path mappings, excluded paths, a Remote Host browser, upload/download, compare, sync and automatic upload on save.",
+  "author": {
+    "name": "Paolo Raccuglia"
+  },
+  "version": "0.2.21",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#F5F5F5",
+    "theme": "light"
+  },
+  "pricing": "Free",
+  "publisher": "anotherboringthing-com",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ftp",
+    "sftp",
+    "ftps",
+    "ssh",
+    "deployment",
+    "deploy",
+    "upload",
+    "download",
+    "sync",
+    "remote",
+    "remote host",
+    "upload on save",
+    "auto upload",
+    "web hosting"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "workspaceContains:.vscode/deployment.json",
+    "onFileSystem:boringftp"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "BoringFTP",
+      "properties": {
+        "boringFtp.configFile": {
+          "type": "string",
+          "default": ".vscode/deployment.json",
+          "description": "Path of the server configuration file, relative to the workspace folder."
+        },
+        "boringFtp.idleDisconnectSeconds": {
+          "type": "number",
+          "default": 300,
+          "description": "Close idle connections after this many seconds (0 = never)."
+        },
+        "boringFtp.showLogOnTransfer": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the File Transfer panel (in the bottom area) when an operation starts. When off, progress stays visible in the panel and is also shown in a notification."
+        },
+        "boringFtp.useSshConfig": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "For SFTP servers, use `~/.ssh/config`: if the server host is an alias (`Host`), apply its `HostName`, `Port`, `User`, `IdentityFile` and `ProxyJump`. Values set on the server take precedence (the port only if it is not 22)."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "boringFtp.openSettings",
+        "title": "Configuration...",
+        "category": "Deployment",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "boringFtp.openOptions",
+        "title": "Deployment Options...",
+        "category": "Deployment",
+        "icon": "$(settings)"
+      },
+      {
+        "command": "boringFtp.addServer",
+        "title": "Add Server...",
+        "category": "Deployment",
+        "icon": "$(add)"
+      },
+      {
+        "command": "boringFtp.editConfigFile",
+        "title": "Open Configuration File (JSON)",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.selectDefaultServer",
+        "title": "Select Default Server...",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.toggleAutoUpload",
+        "title": "Automatic Upload (Toggle)",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.upload",
+        "title": "Upload to Default Server",
+        "category": "Deployment",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "boringFtp.uploadTo",
+        "title": "Upload to...",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.download",
+        "title": "Download from Default Server",
+        "category": "Deployment",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "boringFtp.downloadFrom",
+        "title": "Download from...",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.compare",
+        "title": "Compare with Deployed Version",
+        "category": "Deployment",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "boringFtp.compareWith",
+        "title": "Compare with Deployed Version on...",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.sync",
+        "title": "Sync with Deployed to...",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.syncProject",
+        "title": "Sync Project with Default Server",
+        "category": "Deployment",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "boringFtp.uploadOpenEditors",
+        "title": "Upload Open Editors to Default Server",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.showInRemoteHost",
+        "title": "Show Remote File",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.disconnectAll",
+        "title": "Disconnect All Servers",
+        "category": "Deployment",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "boringFtp.showLog",
+        "title": "Show File Transfer Log",
+        "category": "Deployment",
+        "icon": "$(output)"
+      },
+      {
+        "command": "boringFtp.showTransfers",
+        "title": "Show File Transfer Panel",
+        "category": "Deployment",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "boringFtp.clearTransfers",
+        "title": "Clear Finished Operations",
+        "category": "Deployment",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "boringFtp.openRemoteHost",
+        "title": "Open Remote Host",
+        "category": "Deployment",
+        "icon": "$(server-environment)"
+      },
+      {
+        "command": "boringFtp.statusMenu",
+        "title": "Deployment Menu",
+        "category": "Deployment"
+      },
+      {
+        "command": "boringFtp.remote.refresh",
+        "title": "Refresh",
+        "category": "Remote Host",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "boringFtp.remote.open",
+        "title": "Open (Edit Remote File)",
+        "category": "Remote Host"
+      },
+      {
+        "command": "boringFtp.remote.download",
+        "title": "Download from Here",
+        "category": "Remote Host",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "boringFtp.remote.downloadTo",
+        "title": "Download to Folder...",
+        "category": "Remote Host"
+      },
+      {
+        "command": "boringFtp.remote.compare",
+        "title": "Compare with Local Version",
+        "category": "Remote Host",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "boringFtp.remote.uploadHere",
+        "title": "Upload Files Here...",
+        "category": "Remote Host",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "boringFtp.remote.newFile",
+        "title": "New File...",
+        "category": "Remote Host",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "boringFtp.remote.newFolder",
+        "title": "New Folder...",
+        "category": "Remote Host",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "boringFtp.remote.rename",
+        "title": "Rename...",
+        "category": "Remote Host"
+      },
+      {
+        "command": "boringFtp.remote.delete",
+        "title": "Delete",
+        "category": "Remote Host"
+      },
+      {
+        "command": "boringFtp.remote.copyPath",
+        "title": "Copy Remote Path",
+        "category": "Remote Host"
+      },
+      {
+        "command": "boringFtp.remote.openInBrowser",
+        "title": "Open in Browser",
+        "category": "Remote Host",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "boringFtp.remote.revealLocal",
+        "title": "Reveal Local File",
+        "category": "Remote Host"
+      },
+      {
+        "command": "boringFtp.remote.sync",
+        "title": "Sync with Local...",
+        "category": "Remote Host",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "boringFtp.remote.setDefault",
+        "title": "Use as Default Server",
+        "category": "Remote Host"
+      },
+      {
+        "command": "boringFtp.remote.editServer",
+        "title": "Edit Server...",
+        "category": "Remote Host",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "boringFtp.remote.disconnect",
+        "title": "Disconnect",
+        "category": "Remote Host",
+        "icon": "$(debug-disconnect)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "boringFtp.uploadTo",
+        "key": "ctrl+alt+shift+x",
+        "mac": "cmd+alt+shift+x",
+        "when": "boringFtp.hasServers"
+      },
+      {
+        "command": "boringFtp.upload",
+        "key": "ctrl+alt+shift+u",
+        "mac": "cmd+alt+shift+u",
+        "when": "boringFtp.hasServers"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "boringFtp",
+          "title": "Deployment",
+          "icon": "media/remote.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "boringFtpPanel",
+          "title": "File Transfer",
+          "icon": "media/remote.svg"
+        }
+      ]
+    },
+    "views": {
+      "boringFtp": [
+        {
+          "id": "boringFtp.remoteHost",
+          "name": "Remote Host",
+          "icon": "media/remote.svg"
+        }
+      ],
+      "boringFtpPanel": [
+        {
+          "type": "webview",
+          "id": "boringFtp.transfers",
+          "name": "File Transfer",
+          "icon": "media/remote.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "boringFtp.remoteHost",
+        "contents": "No deployment server configured yet.\n[Add Server](command:boringFtp.addServer)\n[Open Configuration](command:boringFtp.openSettings)",
+        "when": "!boringFtp.hasServers"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "boringFtp.deploymentMenu",
+        "label": "Deployment"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "submenu": "boringFtp.deploymentMenu",
+          "group": "7_deployment",
+          "when": "boringFtp.hasServers && resourceScheme == file"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "boringFtp.deploymentMenu",
+          "group": "7_deployment",
+          "when": "boringFtp.hasServers && resourceScheme == file"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "submenu": "boringFtp.deploymentMenu",
+          "group": "7_deployment",
+          "when": "boringFtp.hasServers && resourceScheme == file"
+        }
+      ],
+      "boringFtp.deploymentMenu": [
+        {
+          "command": "boringFtp.upload",
+          "group": "1_upload@1",
+          "when": "boringFtp.hasDefaultServer"
+        },
+        {
+          "command": "boringFtp.uploadTo",
+          "group": "1_upload@2"
+        },
+        {
+          "command": "boringFtp.download",
+          "group": "2_download@1",
+          "when": "boringFtp.hasDefaultServer"
+        },
+        {
+          "command": "boringFtp.downloadFrom",
+          "group": "2_download@2"
+        },
+        {
+          "command": "boringFtp.compare",
+          "group": "3_compare@1",
+          "when": "boringFtp.hasDefaultServer && !explorerResourceIsFolder"
+        },
+        {
+          "command": "boringFtp.compareWith",
+          "group": "3_compare@2",
+          "when": "!explorerResourceIsFolder"
+        },
+        {
+          "command": "boringFtp.sync",
+          "group": "3_compare@3"
+        },
+        {
+          "command": "boringFtp.showInRemoteHost",
+          "group": "3_compare@4",
+          "when": "boringFtp.hasDefaultServer && !explorerResourceIsFolder"
+        },
+        {
+          "command": "boringFtp.toggleAutoUpload",
+          "group": "4_options@1"
+        },
+        {
+          "command": "boringFtp.openSettings",
+          "group": "4_options@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "boringFtp.addServer",
+          "when": "view == boringFtp.remoteHost",
+          "group": "navigation@1"
+        },
+        {
+          "command": "boringFtp.remote.refresh",
+          "when": "view == boringFtp.remoteHost",
+          "group": "navigation@2"
+        },
+        {
+          "command": "boringFtp.openSettings",
+          "when": "view == boringFtp.remoteHost",
+          "group": "navigation@3"
+        },
+        {
+          "command": "boringFtp.openOptions",
+          "when": "view == boringFtp.remoteHost",
+          "group": "navigation@4"
+        },
+        {
+          "command": "boringFtp.disconnectAll",
+          "when": "view == boringFtp.remoteHost",
+          "group": "navigation@5"
+        },
+        {
+          "command": "boringFtp.showTransfers",
+          "when": "view == boringFtp.remoteHost",
+          "group": "1_more@1"
+        },
+        {
+          "command": "boringFtp.showLog",
+          "when": "view == boringFtp.remoteHost",
+          "group": "1_more@1"
+        },
+        {
+          "command": "boringFtp.toggleAutoUpload",
+          "when": "view == boringFtp.remoteHost",
+          "group": "1_more@2"
+        },
+        {
+          "command": "boringFtp.editConfigFile",
+          "when": "view == boringFtp.remoteHost",
+          "group": "1_more@3"
+        },
+        {
+          "command": "boringFtp.clearTransfers",
+          "when": "view == boringFtp.transfers",
+          "group": "navigation@1"
+        },
+        {
+          "command": "boringFtp.showLog",
+          "when": "view == boringFtp.transfers",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "boringFtp.remote.refresh",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir)/",
+          "group": "inline@3"
+        },
+        {
+          "command": "boringFtp.remote.editServer",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^server/",
+          "group": "inline@1"
+        },
+        {
+          "command": "boringFtp.remote.download",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(remoteDir|remoteFile)/",
+          "group": "inline@1"
+        },
+        {
+          "command": "boringFtp.remote.compare",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^remoteFile/",
+          "group": "inline@2"
+        },
+        {
+          "command": "boringFtp.remote.open",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^remoteFile/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "boringFtp.remote.openInBrowser",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /web/",
+          "group": "1_open@2"
+        },
+        {
+          "command": "boringFtp.remote.revealLocal",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(remoteDir|remoteFile)/",
+          "group": "1_open@3"
+        },
+        {
+          "command": "boringFtp.remote.download",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir|remoteFile)/",
+          "group": "2_transfer@1"
+        },
+        {
+          "command": "boringFtp.remote.downloadTo",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir|remoteFile)/",
+          "group": "2_transfer@2"
+        },
+        {
+          "command": "boringFtp.remote.uploadHere",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir)/",
+          "group": "2_transfer@3"
+        },
+        {
+          "command": "boringFtp.remote.compare",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^remoteFile/",
+          "group": "2_transfer@4"
+        },
+        {
+          "command": "boringFtp.remote.sync",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir)/",
+          "group": "2_transfer@5"
+        },
+        {
+          "command": "boringFtp.remote.newFile",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir)/",
+          "group": "3_edit@1"
+        },
+        {
+          "command": "boringFtp.remote.newFolder",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir)/",
+          "group": "3_edit@2"
+        },
+        {
+          "command": "boringFtp.remote.rename",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(remoteDir|remoteFile)/",
+          "group": "3_edit@3"
+        },
+        {
+          "command": "boringFtp.remote.delete",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(remoteDir|remoteFile)/",
+          "group": "3_edit@4"
+        },
+        {
+          "command": "boringFtp.remote.copyPath",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^(server|remoteDir|remoteFile)/",
+          "group": "4_copy@1"
+        },
+        {
+          "command": "boringFtp.remote.setDefault",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^server/ && viewItem =~ /notDefault/",
+          "group": "5_server@1"
+        },
+        {
+          "command": "boringFtp.remote.editServer",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^server/",
+          "group": "5_server@2"
+        },
+        {
+          "command": "boringFtp.openOptions",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^server/",
+          "group": "5_server@3"
+        },
+        {
+          "command": "boringFtp.remote.disconnect",
+          "when": "view == boringFtp.remoteHost && viewItem =~ /^server/",
+          "group": "5_server@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "boringFtp.remote.refresh",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.open",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.download",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.downloadTo",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.compare",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.uploadHere",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.newFile",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.newFolder",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.rename",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.delete",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.openInBrowser",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.revealLocal",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.sync",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.setDefault",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.editServer",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.remote.disconnect",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.statusMenu",
+          "when": "false"
+        },
+        {
+          "command": "boringFtp.showInRemoteHost",
+          "when": "false"
+        }
+      ]
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": ".vscode/deployment.json",
+        "url": "./schemas/deployment.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "npm run typecheck && node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "notices": "node scripts/notices.mjs",
+    "package": "npm run typecheck && node esbuild.mjs --production && npm run notices && vsce package --no-dependencies --allow-missing-repository --readme-path out/README.md",
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production && npm run notices && node scripts/readme.mjs"
+  },
+  "dependencies": {
+    "basic-ftp": "^6.2.6",
+    "minimatch": "^11.0.10",
+    "ssh2-sftp-client": "^13.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ssh2-sftp-client": "^9.0.6",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.6.0"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.31"
+    }
+  }
+}
