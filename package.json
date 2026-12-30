@@ -675,8 +675,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test.mjs",
     "notices": "node scripts/notices.mjs",
-    "package": "npm run typecheck && node esbuild.mjs --production && npm run notices && vsce package --no-dependencies --allow-missing-repository --readme-path out/README.md",
-    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production && npm run notices && node scripts/readme.mjs"
+    "package": "npm run typecheck && node esbuild.mjs --production && npm run notices && vsce package --no-dependencies",
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production && npm run notices"
   },
   "dependencies": {
     "basic-ftp": "^6.2.6",

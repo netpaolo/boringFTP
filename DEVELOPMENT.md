@@ -58,5 +58,5 @@ All user-facing text (UI, messages, docs) and code comments are in English.
 
    ```bash
    npx @vscode/vsce ls                              # files that will end up in the package
-   npx @vscode/vsce publish --no-dependencies --allow-missing-repository --readme-path out/README.md
+   npx @vscode/vsce publish --no-dependencies
    ```

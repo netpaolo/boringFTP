@@ -10,5 +10,4 @@ esbuild.mjs
 .gitignore
 icon.png
 DEVELOPMENT.md
-README.md
 images/**
