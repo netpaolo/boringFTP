@@ -116,7 +116,7 @@ export class SyncPanel {
   }
 
   private show(): void {
-    const rel = this.transfer.mapper.relLocal(this.localRoot) || '(progetto)';
+    const rel = this.transfer.mapper.relLocal(this.localRoot) || '(project)';
     this.panel = vscode.window.createWebviewPanel('boringFtp.sync', `Sync: ${rel} ↔ ${this.server.name}`, vscode.ViewColumn.Active, {
       enableScripts: true,
       retainContextWhenHidden: true,

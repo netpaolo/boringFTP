@@ -98,7 +98,7 @@ export class Connection {
         log.error(`[${this.label}] connection failed`, err);
         throw new Error(`Unable to connect to ${this.server.name}: ${errorMessage(err)}`);
       }
-      log.info(`[${this.label}] connesso (${Date.now() - t0} ms)`);
+      log.info(`[${this.label}] connected (${Date.now() - t0} ms)`);
       this.client = client;
       if (!this.secondary) this.manager.fireChange();
       return client;
@@ -128,7 +128,7 @@ export class Connection {
     await Promise.all(this.extra.map((e) => e.close()));
     if (c) {
       await c.close().catch(() => undefined);
-      log.info(`[${this.label}] disconnesso`);
+      log.info(`[${this.label}] disconnected`);
       if (!this.secondary) this.manager.fireChange();
     }
   }

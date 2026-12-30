@@ -73,7 +73,7 @@ test('stop halts handing out new items', async () => {
     if (i === 2) stopped = true;
     await tick();
   }, { stop: () => stopped });
-  assert.ok(done.length < 6, `elaborati ${done.length}`);
+  assert.ok(done.length < 6, `processed ${done.length}`);
 });
 
 test('an unhandled error stops everything and is propagated', async () => {

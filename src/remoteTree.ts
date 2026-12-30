@@ -121,7 +121,7 @@ export class RemoteTreeProvider implements vscode.TreeDataProvider<TreeNode>, vs
       it.iconPath = new vscode.ThemeIcon(connected ? 'vm-active' : 'vm', connected ? new vscode.ThemeColor('charts.green') : undefined);
       it.tooltip = new vscode.MarkdownString(
         `**${s.name}**${isDefault ? ' (default)' : ''}\n\n` +
-          `- Tipo: ${s.type.toUpperCase()}\n- Host: \`${s.username}@${s.host}:${s.port ?? ''}\`\n- Root path: \`${s.rootPath}\`\n` +
+          `- Type: ${s.type.toUpperCase()}\n- Host: \`${s.username}@${s.host}:${s.port ?? ''}\`\n- Root path: \`${s.rootPath}\`\n` +
           (s.webUrl ? `- Web URL: ${s.webUrl}\n` : '') +
           `- Status: ${connected ? 'connected' : 'not connected'}`,
       );
@@ -135,14 +135,13 @@ export class RemoteTreeProvider implements vscode.TreeDataProvider<TreeNode>, vs
     const mapper = this.safeMapper();
     const excluded = mapper?.isRemoteExcluded(n.server, n.path);
     const date = n.entry.mtime ? new Date(n.entry.mtime).toLocaleString() : '';
-    if (!dir) it.description = excluded ? 'escluso' : undefined;
-    else if (excluded) it.description = 'escluso';
+    if (excluded) it.description = 'excluded';
     if (n.entry.type === 'link') it.description = `${it.description ?? ''} → link`.trim();
     it.tooltip = new vscode.MarkdownString(
       `\`${n.path}\`\n\n` +
-        (dir ? '' : `- Dimensione: ${formatSize(n.entry.size)}\n`) +
-        (date ? `- Modificato: ${date}\n` : '') +
-        (n.entry.permissions ? `- Permessi: \`${n.entry.permissions}\`\n` : '') +
+        (dir ? '' : `- Size: ${formatSize(n.entry.size)}\n`) +
+        (date ? `- Modified: ${date}\n` : '') +
+        (n.entry.permissions ? `- Permissions: \`${n.entry.permissions}\`\n` : '') +
         (mapper?.remoteToLocal(n.server, n.path) ? `- Local: \`${mapper.relLocal(mapper.remoteToLocal(n.server, n.path)!) || '.'}\`` : '- Not mapped locally'),
     );
     it.contextValue = `${dir ? 'remoteDir' : 'remoteFile'}${n.server.webUrl ? '.web' : ''}`;
@@ -238,7 +237,7 @@ export class RemoteTreeProvider implements vscode.TreeDataProvider<TreeNode>, vs
         const dest = path.posix.join(targetDir, n.entry.name);
         try {
           await conn.run((c) => c.rename(n.path, dest));
-          log.info(`[${server.name}] spostato ${n.path} → ${dest}`);
+          log.info(`[${server.name}] moved ${n.path} → ${dest}`);
           this.cache.invalidatePath(server.id, n.path);
         } catch (err) {
           log.error(`[${server.name}] move failed ${n.path} → ${dest}`, err);

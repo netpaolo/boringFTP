@@ -142,7 +142,7 @@ function parseStoredSecret(raw: string): StoredSecret | undefined {
     const v = JSON.parse(raw) as Partial<StoredSecret>;
     if (v && typeof v.value === 'string' && typeof v.binding === 'string') return { value: v.value, binding: v.binding };
   } catch {
-    // vecchio formato
+    // old format
   }
   return undefined;
 }
@@ -390,6 +390,6 @@ function stripJsonComments(s: string): string {
       i++;
     } else out += c;
   }
-  // virgole finali
+  // trailing commas
   return out.replace(/,(\s*[}\]])/g, '$1');
 }

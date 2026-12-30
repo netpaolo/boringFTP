@@ -69,7 +69,7 @@ export class TransferService {
   }
 
   // ---------------------------------------------------------------------------
-  // Scansioni
+  // Scans
   // ---------------------------------------------------------------------------
 
   /** Recursively lists local files (excluded paths left out). */
@@ -594,14 +594,14 @@ export class TransferService {
   }
 
   private summary(r: TransferResult, t0: number): string {
-    const parts = [`${r.ok} files transferred (${formatSize(r.bytes)})`];
+    const parts = [`${r.ok} ${r.ok === 1 ? 'file' : 'files'} transferred (${formatSize(r.bytes)})`];
     if (r.failed) parts.push(`${r.failed} failed`);
     if (r.cancelled) parts.push('cancelled');
     return `${parts.join(', ')} in ${((Date.now() - t0) / 1000).toFixed(1)} s`;
   }
 
   private report(kind: string, server: ServerConfig, r: TransferResult): void {
-    const parts = [`${r.ok} files (${formatSize(r.bytes)})`];
+    const parts = [`${r.ok} ${r.ok === 1 ? 'file' : 'files'} (${formatSize(r.bytes)})`];
     if (r.failed) parts.push(`${r.failed} failed`);
     if (r.cancelled) parts.push('cancelled');
     const msg = `${kind} ${kind === 'Upload' ? 'to' : 'from'} "${server.name}": ${parts.join(', ')}`;

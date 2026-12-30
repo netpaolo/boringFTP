@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.22
+- Texts that were still in Italian are now in English: Remote Host labels and tooltips, Sync title, transfer log.
+- File counts use the right singular and plural.
+
 ## 0.2.21
 First version.
 

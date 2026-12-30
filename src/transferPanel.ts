@@ -604,7 +604,7 @@ function render(op, v) {
 
   const elapsed = (op.t1 || Date.now()) - op.t0;
   const parts = [];
-  if (op.filesTotal > 1 || (!running && op.filesTotal > 0)) parts.push((op.filesDone + op.filesFailed) + '/' + op.filesTotal + ' file');
+  if (op.filesTotal > 1 || (!running && op.filesTotal > 0)) parts.push((op.filesDone + op.filesFailed) + '/' + op.filesTotal + (op.filesTotal === 1 ? ' file' : ' files'));
   if (op.bytesTotal > 0) parts.push(running ? size(op.bytesDone) + ' / ' + size(op.bytesTotal) : size(op.bytesDone));
   if (op.bytesDone > 0 && elapsed > 500) parts.push(size(Math.round(op.bytesDone * 1000 / elapsed)) + '/s');
   if (op.filesFailed) parts.push(op.filesFailed + (op.filesFailed === 1 ? ' error' : ' errors'));

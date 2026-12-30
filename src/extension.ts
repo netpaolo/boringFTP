@@ -228,7 +228,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   reg('boringFtp.openRemoteHost', () => vscode.commands.executeCommand('boringFtp.remoteHost.focus'));
 
   // ---------------------------------------------------------------------------
-  // Comandi: Explorer / editor
+  // Commands: Explorer / editor
   // ---------------------------------------------------------------------------
 
   reg('boringFtp.upload', async (uri?: vscode.Uri, uris?: vscode.Uri[]) => doUpload(await defaultOrPick('Upload'), targetUris(uri, uris)));
@@ -265,7 +265,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
 
   // ---------------------------------------------------------------------------
-  // Comandi: Remote Host
+  // Commands: Remote Host
   // ---------------------------------------------------------------------------
 
   reg('boringFtp.remote.refresh', (node?: TreeNode) => tree.refresh(node));

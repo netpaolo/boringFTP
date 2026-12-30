@@ -104,7 +104,7 @@ export class RemoteFileSystemProvider implements vscode.FileSystemProvider {
     const conn = this.connections.get(server);
     if (!options.overwrite && (await conn.run((c) => c.stat(to)))) throw vscode.FileSystemError.FileExists(newUri);
     await conn.run((c) => c.rename(from, to));
-    log.info(`[${server.name}] rinominato ${from} → ${to}`);
+    log.info(`[${server.name}] renamed ${from} → ${to}`);
     this.cache.invalidatePath(server.id, from);
     this.cache.invalidatePath(server.id, to);
     this.emitter.fire([
