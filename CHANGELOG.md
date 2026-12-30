@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.23
+- The extension page now shows the icon and the screenshot, and links to the GitHub repository.
+- No changes to how the extension works.
+
 ## 0.2.22
 - Texts that were still in Italian are now in English: Remote Host labels and tooltips, Sync title, transfer log.
 - File counts use the right singular and plural.
